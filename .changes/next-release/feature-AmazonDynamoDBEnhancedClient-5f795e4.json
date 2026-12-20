@@ -1,0 +1,6 @@
+{
+    "type": "feature",
+    "category": "Amazon DynamoDB Enhanced Client",
+    "description": "Add support for enum key types in `Map` attributes. Enum keys are stored with `Enum.toString()`, the same way enum attributes are stored.",
+    "contributor": "ayushwing"
+}

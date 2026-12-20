@@ -61,6 +61,7 @@ import software.amazon.awssdk.enhanced.dynamodb.mapper.testbeans.DuplicateOrderB
 import software.amazon.awssdk.enhanced.dynamodb.mapper.testbeans.EmptyConverterProvidersInvalidBean;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.testbeans.EmptyConverterProvidersValidBean;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.testbeans.EnumBean;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.testbeans.EnumKeyMapBean;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.testbeans.ExtendedBean;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.testbeans.FlattenedBeanBean;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.testbeans.FlattenedFirstNestedBean;
@@ -1064,6 +1065,26 @@ public class BeanTableSchemaTest {
 
         MapBean reverse = beanTableSchema.mapToItem(itemMap);
         assertThat(reverse).isEqualTo(mapBean);
+    }
+
+    @Test
+    public void mapBean_enumKeyMap() {
+        BeanTableSchema<EnumKeyMapBean> beanTableSchema = BeanTableSchema.create(EnumKeyMapBean.class);
+        EnumKeyMapBean enumKeyMapBean = new EnumKeyMapBean();
+        enumKeyMapBean.setId("id-value");
+
+        Map<EnumBean.TestEnum, Integer> testMap = new HashMap<>();
+        testMap.put(EnumBean.TestEnum.ONE, 1);
+        testMap.put(EnumBean.TestEnum.TWO, 2);
+        enumKeyMapBean.setEnumKeyMap(testMap);
+
+        Map<String, AttributeValue> itemMap = beanTableSchema.itemToMap(enumKeyMapBean, true);
+
+        assertThat(itemMap.get("enumKeyMap").m()).containsOnlyKeys("ONE", "TWO");
+        assertThat(itemMap.get("enumKeyMap").m().get("ONE").n()).isEqualTo("1");
+
+        EnumKeyMapBean reverse = beanTableSchema.mapToItem(itemMap);
+        assertThat(reverse).isEqualTo(enumKeyMapBean);
     }
 
     @Test

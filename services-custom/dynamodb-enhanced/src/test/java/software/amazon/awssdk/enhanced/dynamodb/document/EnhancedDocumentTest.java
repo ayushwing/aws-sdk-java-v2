@@ -43,6 +43,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Assertions;
@@ -121,6 +122,23 @@ class EnhancedDocumentTest {
         expectedUuidBigDecimalMap.put(UUID.fromString("4ae1f694-52ce-4cf6-8211-232ccf780da8"), BigDecimal.valueOf(9));
         assertThat(document.getMap("simpleMap", EnhancedType.of(UUID.class), EnhancedType.of(BigDecimal.class)))
             .containsExactlyEntriesOf(expectedUuidBigDecimalMap);
+    }
+
+    @Test
+    void putMap_whenKeyTypeIsEnum_roundTripsKeys() {
+        Map<TimeUnit, String> map = new LinkedHashMap<>();
+        map.put(TimeUnit.SECONDS, "one");
+        map.put(TimeUnit.MINUTES, "two");
+
+        EnhancedDocument document = EnhancedDocument.builder()
+                                                    .attributeConverterProviders(defaultProvider())
+                                                    .putMap("enumKeyMap", map, EnhancedType.of(TimeUnit.class),
+                                                            EnhancedType.of(String.class))
+                                                    .build();
+
+        assertThat(document.toMap().get("enumKeyMap").m()).containsOnlyKeys("SECONDS", "MINUTES");
+        assertThat(document.getMap("enumKeyMap", EnhancedType.of(TimeUnit.class), EnhancedType.of(String.class)))
+            .containsExactlyEntriesOf(map);
     }
 
     @Test

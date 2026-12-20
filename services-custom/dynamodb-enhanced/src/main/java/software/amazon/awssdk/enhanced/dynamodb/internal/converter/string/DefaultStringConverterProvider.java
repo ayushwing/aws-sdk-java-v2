@@ -74,6 +74,9 @@ import software.amazon.awssdk.utils.Validate;
  * </ul>
  *
  * <p>
+ * Any {@link Enum} type is also supported, through an {@link EnumStringConverter}.
+ *
+ * <p>
  * This can be created via {@link #create()}.
  */
 @SdkInternalApi
@@ -154,11 +157,20 @@ public class DefaultStringConverterProvider implements StringConverterProvider {
         @SuppressWarnings("unchecked") // We initialized correctly, so this is safe.
         StringConverter<T> converter = (StringConverter<T>) converterCache.get(enhancedType);
 
+        if (converter == null && enhancedType.rawClass().isEnum()) {
+            return enumConverterFor(enhancedType);
+        }
+
         if (converter == null) {
             throw new IllegalArgumentException("No string converter exists for " + enhancedType.rawClass());
         }
 
         return converter;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"}) // The caller checked that the raw class is an enum.
+    private static StringConverter enumConverterFor(EnhancedType<?> enhancedType) {
+        return EnumStringConverter.create((Class<? extends Enum>) enhancedType.rawClass());
     }
 
     /**
