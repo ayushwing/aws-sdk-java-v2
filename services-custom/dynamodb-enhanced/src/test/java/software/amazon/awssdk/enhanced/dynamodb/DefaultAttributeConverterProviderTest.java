@@ -133,6 +133,22 @@ public class DefaultAttributeConverterProviderTest {
     }
 
     @Test
+    void converterFor_whenMapKeyIsEnum_convertsKeysAndValuesBothWays() {
+        DefaultAttributeConverterProvider provider = DefaultAttributeConverterProvider.create();
+        AttributeConverter<Map<Status, String>> converter =
+            provider.converterFor(EnhancedType.mapOf(Status.class, String.class));
+        Map<Status, String> item = new HashMap<>();
+        item.put(Status.ACTIVE, "first");
+        item.put(Status.INACTIVE, "second");
+
+        AttributeValue attributeValue = converter.transformFrom(item);
+
+        assertThat(attributeValue.m()).containsOnlyKeys("ACTIVE", "INACTIVE");
+        assertThat(attributeValue.m().get("ACTIVE").s()).isEqualTo("first");
+        assertThat(converter.transformTo(attributeValue)).isEqualTo(item);
+    }
+
+    @Test
     void build_whenSchemaAttributeIsObject_throwsConverterNotFound() {
         EnhancedType<Object> type = EnhancedType.of(Object.class);
 
@@ -241,5 +257,10 @@ public class DefaultAttributeConverterProviderTest {
         private CustomUnsupportedType(String value) {
             this.value = value;
         }
+    }
+
+    private enum Status {
+        ACTIVE,
+        INACTIVE
     }
 }

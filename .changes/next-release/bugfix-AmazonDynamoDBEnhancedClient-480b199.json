@@ -1,0 +1,6 @@
+{
+    "type": "bugfix",
+    "category": "Amazon DynamoDB Enhanced Client",
+    "description": "Support enum keys in maps. A `Map` with an enum key type now converts its keys with `Enum.toString()`, the same way enum attributes are stored, instead of failing with \"No string converter exists\".",
+    "contributor": "ayushwing"
+}
