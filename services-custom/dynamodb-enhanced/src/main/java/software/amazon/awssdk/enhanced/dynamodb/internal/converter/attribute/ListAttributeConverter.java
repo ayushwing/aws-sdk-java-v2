@@ -16,6 +16,7 @@
 package software.amazon.awssdk.enhanced.dynamodb.internal.converter.attribute;
 
 import static java.util.stream.Collectors.toList;
+import static software.amazon.awssdk.enhanced.dynamodb.internal.AttributeValues.nullAttributeValue;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -145,9 +146,13 @@ public class ListAttributeConverter<T extends Collection<?>> implements Attribut
         @Override
         public AttributeValue transformFrom(T input) {
             return EnhancedAttributeValue.fromListOfAttributeValues(input.stream()
-                                                                         .map(elementConverter::transformFrom)
+                                                                         .map(this::elementToAttributeValue)
                                                                          .collect(toList()))
                                          .toAttributeValue();
+        }
+
+        private AttributeValue elementToAttributeValue(U element) {
+            return element == null ? nullAttributeValue() : elementConverter.transformFrom(element);
         }
 
         @Override

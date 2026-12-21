@@ -15,6 +15,8 @@
 
 package software.amazon.awssdk.enhanced.dynamodb.internal.converter.attribute;
 
+import static software.amazon.awssdk.enhanced.dynamodb.internal.AttributeValues.nullAttributeValue;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.NavigableMap;
@@ -163,7 +165,8 @@ public class MapAttributeConverter<T extends Map<?, ?>> implements AttributeConv
 
         public EnhancedAttributeValue toAttributeValue(T input) {
             Map<String, AttributeValue> result = new LinkedHashMap<>();
-            input.forEach((k, v) -> result.put(keyConverter.toString(k), valueConverter.transformFrom(v)));
+            input.forEach((k, v) -> result.put(keyConverter.toString(k),
+                                               v == null ? nullAttributeValue() : valueConverter.transformFrom(v)));
             return EnhancedAttributeValue.fromMap(result);
         }
 

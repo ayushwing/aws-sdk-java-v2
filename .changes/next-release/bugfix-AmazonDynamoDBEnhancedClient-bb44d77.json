@@ -1,0 +1,6 @@
+{
+    "type": "bugfix",
+    "category": "Amazon DynamoDB Enhanced Client",
+    "description": "Fixed a NullPointerException when a `Map` or `List` attribute holds a null value, such as `Map<String, Integer>`. Null values are now written as a DynamoDB NULL attribute value. A null nested document inside a `Map` or `List` is also written as NULL instead of an empty map, and is read back as null even when `preserveEmptyObject` is set.",
+    "contributor": "ayushwing"
+}

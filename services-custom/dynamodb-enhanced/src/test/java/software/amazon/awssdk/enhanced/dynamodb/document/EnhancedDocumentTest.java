@@ -875,4 +875,32 @@ class EnhancedDocumentTest {
             return AttributeValueType.S;
         }
     }
+
+    @Test
+    void putMap_whenValueIsNull_roundTripsNull() {
+        Map<String, Integer> map = new LinkedHashMap<>();
+        map.put("one", 1);
+        map.put("two", null);
+
+        EnhancedDocument document = EnhancedDocument.builder()
+                                                    .attributeConverterProviders(defaultProvider())
+                                                    .putMap("map", map, EnhancedType.of(String.class),
+                                                            EnhancedType.of(Integer.class))
+                                                    .build();
+
+        assertThat(document.getMap("map", EnhancedType.of(String.class), EnhancedType.of(Integer.class)))
+            .isEqualTo(map);
+    }
+
+    @Test
+    void putList_whenElementIsNull_roundTripsNull() {
+        List<Integer> list = Arrays.asList(1, null);
+
+        EnhancedDocument document = EnhancedDocument.builder()
+                                                    .attributeConverterProviders(defaultProvider())
+                                                    .putList("list", list, EnhancedType.of(Integer.class))
+                                                    .build();
+
+        assertThat(document.getList("list", EnhancedType.of(Integer.class))).isEqualTo(list);
+    }
 }

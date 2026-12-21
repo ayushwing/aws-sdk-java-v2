@@ -15,6 +15,8 @@
 
 package software.amazon.awssdk.enhanced.dynamodb.internal.converter.attribute;
 
+import static software.amazon.awssdk.enhanced.dynamodb.internal.EnhancedClientUtils.isNullAttributeValue;
+
 import software.amazon.awssdk.annotations.SdkInternalApi;
 import software.amazon.awssdk.enhanced.dynamodb.AttributeConverter;
 import software.amazon.awssdk.enhanced.dynamodb.AttributeValueType;
@@ -59,6 +61,9 @@ public class DocumentAttributeConverter<T> implements AttributeConverter<T> {
 
     @Override
     public T transformTo(AttributeValue input) {
+        if (isNullAttributeValue(input)) {
+            return null;
+        }
         return tableSchema.mapToItem(input.m(), preserveEmptyObject);
     }
 

@@ -493,6 +493,55 @@ public class BeanTableSchemaTest {
     }
 
     @Test
+    public void documentBean_map_whenValueIsNull_roundTripsAsNull() {
+        BeanTableSchema<DocumentBean> beanTableSchema = BeanTableSchema.create(DocumentBean.class);
+        AbstractBean abstractBean = new AbstractBean();
+        abstractBean.setAttribute2("two");
+        DocumentBean documentBean = new DocumentBean();
+        documentBean.setId("id-value");
+
+        Map<String, AbstractBean> abstractBeanMap = new HashMap<>();
+        abstractBeanMap.put("key1", abstractBean);
+        abstractBeanMap.put("key2", null);
+        documentBean.setAbstractBeanMap(abstractBeanMap);
+
+        Map<String, AttributeValue> expectedAttributeValueMap = new HashMap<>();
+        expectedAttributeValueMap.put("key1", AttributeValue.builder()
+                                                            .m(singletonMap("attribute2", stringValue("two")))
+                                                            .build());
+        expectedAttributeValueMap.put("key2", nullAttributeValue());
+
+        Map<String, AttributeValue> itemMap = beanTableSchema.itemToMap(documentBean, true);
+        assertThat(itemMap).containsEntry("abstractBeanMap",
+                                          AttributeValue.builder().m(expectedAttributeValueMap).build());
+
+        DocumentBean reversedDocumentBean = beanTableSchema.mapToItem(itemMap);
+        assertThat(reversedDocumentBean.getAbstractBeanMap()).isEqualTo(abstractBeanMap);
+    }
+
+    @Test
+    public void documentBean_list_whenElementIsNull_roundTripsAsNull() {
+        BeanTableSchema<DocumentBean> beanTableSchema = BeanTableSchema.create(DocumentBean.class);
+        AbstractBean abstractBean = new AbstractBean();
+        abstractBean.setAttribute2("two");
+        DocumentBean documentBean = new DocumentBean();
+        documentBean.setId("id-value");
+        documentBean.setAbstractBeanList(Arrays.asList(abstractBean, null));
+
+        AttributeValue expectedList =
+            AttributeValue.builder()
+                          .l(AttributeValue.builder().m(singletonMap("attribute2", stringValue("two"))).build(),
+                             nullAttributeValue())
+                          .build();
+
+        Map<String, AttributeValue> itemMap = beanTableSchema.itemToMap(documentBean, true);
+        assertThat(itemMap).containsEntry("abstractBeanList", expectedList);
+
+        DocumentBean reversedDocumentBean = beanTableSchema.mapToItem(itemMap);
+        assertThat(reversedDocumentBean.getAbstractBeanList()).isEqualTo(documentBean.getAbstractBeanList());
+    }
+
+    @Test
     public void documentBean_correctlyMapsImmutableAttributes() {
         BeanTableSchema<DocumentBean> beanTableSchema = BeanTableSchema.create(DocumentBean.class);
         AbstractImmutable abstractImmutable = AbstractImmutable.builder().attribute2("two").build();
